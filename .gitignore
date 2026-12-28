@@ -1,0 +1,20 @@
+# Secrets & local overrides
+.env
+
+# Raw ELT landing zone (track folder via .gitkeep, ignore payloads)
+data/raw/*
+!data/raw/.gitkeep
+
+# Local DB volume safety net
+pgdata/
+
+# Python, OS & IDE artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -14,6 +14,8 @@
 
 - **Module 2 (Async API Ingestion):** Added `src/ingestion/fetch_apis.py` reading enabled `category='api'` rows from `dim_source`, fetching concurrently via `httpx.AsyncClient` + `asyncio.Semaphore`, writing UTC-timestamped raw JSON to `data/raw/{source_key}/`, and retrying `429`/`5xx`/network errors with exponential backoff + jitter + `Retry-After`. *Limitation:* `ru_maxrss` records process-wide peak RAM rather than per-source RAM, and `rows_extracted` is only a top-level item count until Module 4 parsing.
 
+**Module 2/3 live baseline (`etl_run_log`):** APIs `coingecko` (141 ms), `frankfurter` (169 ms), `nbp_fx` (154 ms), `nbp_gold` (136 ms) all hit HTTP 200 at 45.71–45.87 MB `ru_maxrss`; `ecb_html` hit HTTP 200 (29 rows, 376 ms, 49.30 MB). Saved snapshot `20261230T220228_757616Z.html` shows columns `Currency | Spot | Chart`.
+
 ## Bugs, Failures & Pivots
 <!-- Preserve real errors, root causes, and fixes here for the oral defense -->
 

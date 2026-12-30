@@ -1,0 +1,6 @@
+FROM mcr.microsoft.com/playwright/python:v1.66.0-noble
+
+WORKDIR /app
+
+# Pin to match the image tag so it reuses the pre-installed browsers in /ms-playwright
+RUN pip install --no-cache-dir --break-system-packages playwright==1.66.0

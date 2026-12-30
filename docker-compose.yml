@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  pipeline:
+    build: .
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data/raw:/app/data/raw
+      - ./src:/app/src:ro
+      - ./sql:/app/sql:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    command: ["python", "-m", "src.db"]
+
+  spa_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.spa
+    profiles: ["spa"]
+    init: true
+    ipc: host
+    env_file: .env
+    working_dir: /app
+    volumes:
+      - ./data/raw:/app/data/raw
+      - ./src:/app/src:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+    command: ["python", "-c", "import playwright; print('Playwright image ready')"]
+
+volumes:
+  pgdata:

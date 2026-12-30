@@ -8,6 +8,11 @@
 
 ## Run History & Observations
 <!-- Append 2-4 lines after each module -->
+- **Module 0 (Setup):** Initialized lean repo skeleton, `.env.example`, `.gitignore` (excluding raw payloads and `.env`), and minimal `requirements.txt` without `playwright`/`pandas` to isolate Chromium overhead and keep container RAM measurable. *Limitation:* Dependency versions use major/minor bounds until locked inside Docker in Module 1.
+
+**Module 1 (Infra & Schema):** Added `postgres:18` (volume at `/var/lib/postgresql`), lightweight `pipeline` (`python:3.12-slim`), and profiled `spa_worker` (`init: true`, `ipc: host`, no DB coupling). Created star schema with `NUMERIC(20, 6)` values, composite PK on `fact_rate` for idempotent upserts, and 7 `dim_source` rows covering 6 logical sources. *Limitation:* `docker-entrypoint-initdb.d` executes only on an empty volume; later schema changes require manual `psql` execution or `down -v`.
+
+- **Module 2 (Async API Ingestion):** Added `src/ingestion/fetch_apis.py` reading enabled `category='api'` rows from `dim_source`, fetching concurrently via `httpx.AsyncClient` + `asyncio.Semaphore`, writing UTC-timestamped raw JSON to `data/raw/{source_key}/`, and retrying `429`/`5xx`/network errors with exponential backoff + jitter + `Retry-After`. *Limitation:* `ru_maxrss` records process-wide peak RAM rather than per-source RAM, and `rows_extracted` is only a top-level item count until Module 4 parsing.
 
 ## Bugs, Failures & Pivots
 <!-- Preserve real errors, root causes, and fixes here for the oral defense -->

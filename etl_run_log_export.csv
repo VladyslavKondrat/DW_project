@@ -1,0 +1,14 @@
+run_id,source_key,http_status,duration_ms,rows_extracted,rows_loaded,peak_mem_mb,status
+1,coingecko,200,141,2,2,45.71,ok
+2,frankfurter,200,169,2,2,45.71,ok
+3,gus_bdl,503,8687,0,0,46.02,retry_exhausted
+4,nbp_fx,200,154,1,32,45.71,ok
+5,nbp_gold,200,136,30,30,45.87,ok
+6,ecb_html,200,376,29,29,49.30,ok
+7,quotes_js,200,2457,10,0,29.79,ok
+8,quotes_js,200,2111,10,1,29.81,ok
+9,nbp_gold,200,183,30,30,48.11,ok
+10,frankfurter,200,159,2,2,47.98,ok
+11,frankfurter,200,98,2,2,48.45,ok
+12,frankfurter,200,178,2,2,49.37,ok
+13,ecb_html,200,352,29,29,49.62,ok
